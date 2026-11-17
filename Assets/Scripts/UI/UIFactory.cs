@@ -48,13 +48,15 @@ namespace QuestMenu.UI
             return image;
         }
 
+        /// <summary>Текстовый блок. Шрифт по умолчанию — MenuTheme.TextFont.</summary>
         public static TextMeshProUGUI CreateText(Transform parent, string name, string content, float size, Color color,
-            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal)
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal,
+            TMP_FontAsset font = null)
         {
             var rt = CreateRect(name, parent);
             var text = rt.gameObject.AddComponent<TextMeshProUGUI>();
             text.text = content;
-            text.font = MenuTheme.Font;
+            text.font = font != null ? font : MenuTheme.TextFont;
             text.fontSize = size;
             text.color = color;
             text.alignment = alignment;
@@ -63,29 +65,32 @@ namespace QuestMenu.UI
             return text;
         }
 
-        public static MenuButton CreateButton(Transform parent, string name, string label, float fontSize = 30f, bool primary = false)
+        /// <summary>
+        /// Кнопка с фоном-картинкой. Если art не задан, берётся UI/Button; без картинки — плашка из MenuTheme.ButtonNormal.
+        /// Цвет при наведении не меняется.
+        /// </summary>
+        public static MenuButton CreateButton(Transform parent, string name, string label, float fontSize = 30f, Sprite art = null)
         {
             var root = CreateRect(name, parent);
             var button = root.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
-            var background = CreateImage(root, "Background", UISprites.Rounded,
-                primary ? MenuTheme.Accent : MenuTheme.ButtonNormal, true);
+            var sprite = art != null ? art : UISprites.ButtonArt;
+            var background = CreateImage(root, "Background", sprite != null ? sprite : UISprites.Rounded,
+                sprite != null ? MenuTheme.ButtonTint : MenuTheme.ButtonNormal, true);
             background.raycastTarget = true;
             Stretch(background.rectTransform);
 
-            var text = CreateText(root, "Label", label, fontSize,
-                primary ? MenuTheme.AccentText : MenuTheme.TextPrimary,
-                TextAlignmentOptions.Center, FontStyles.Bold);
+            var text = CreateText(root, "Label", label, fontSize, MenuTheme.ButtonText,
+                TextAlignmentOptions.Center, FontStyles.Bold, MenuTheme.ButtonFont);
             Stretch(text.rectTransform, 16f, 4f, 16f, 4f);
 
             button.targetGraphic = background;
 
             var menuButton = new MenuButton(root, button, background, text);
-            menuButton.ApplyPrimary(primary);
 
-            var fx = root.gameObject.AddComponent<MenuButtonFx>();
-            fx.Init(menuButton);
+            root.gameObject.AddComponent<MenuButtonFx>();
+            button.onClick.AddListener(menuButton.PlayClickSound);
             return menuButton;
         }
 
@@ -94,7 +99,8 @@ namespace QuestMenu.UI
             var root = CreateRect("Slider_" + label, parent);
             AddLayoutHeight(root, height);
 
-            var labelText = CreateText(root, "Label", label, 26f, MenuTheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            var labelText = CreateText(root, "Label", label, 26f, MenuTheme.SliderText, TextAlignmentOptions.MidlineLeft,
+                FontStyles.Normal, MenuTheme.SliderFont);
             var labelRect = labelText.rectTransform;
             labelRect.anchorMin = new Vector2(0f, 1f);
             labelRect.anchorMax = new Vector2(1f, 1f);
@@ -102,7 +108,8 @@ namespace QuestMenu.UI
             labelRect.offsetMin = new Vector2(4f, -36f);
             labelRect.offsetMax = new Vector2(-120f, 0f);
 
-            var valueText = CreateText(root, "Value", "100%", 24f, MenuTheme.Accent, TextAlignmentOptions.MidlineRight);
+            var valueText = CreateText(root, "Value", "100%", 24f, MenuTheme.SliderValue, TextAlignmentOptions.MidlineRight,
+                FontStyles.Normal, MenuTheme.SliderFont);
             var valueRect = valueText.rectTransform;
             valueRect.anchorMin = new Vector2(1f, 1f);
             valueRect.anchorMax = new Vector2(1f, 1f);
@@ -135,7 +142,7 @@ namespace QuestMenu.UI
             fillArea.pivot = new Vector2(0.5f, 0.5f);
             fillArea.sizeDelta = new Vector2(-4f, 10f);
 
-            var fill = CreateImage(fillArea, "Fill", UISprites.Rounded, MenuTheme.Accent, true);
+            var fill = CreateImage(fillArea, "Fill", UISprites.Rounded, MenuTheme.SliderFill, true);
             Stretch(fill.rectTransform);
 
             var handleArea = CreateRect("Handle Slide Area", sliderRect);
@@ -144,7 +151,7 @@ namespace QuestMenu.UI
             handleArea.pivot = new Vector2(0.5f, 0.5f);
             handleArea.sizeDelta = new Vector2(-24f, 24f);
 
-            var handle = CreateImage(handleArea, "Handle", UISprites.Circle, MenuTheme.Accent);
+            var handle = CreateImage(handleArea, "Handle", UISprites.Circle, MenuTheme.SliderHandle);
             var handleRect = handle.rectTransform;
             handleRect.anchorMin = new Vector2(0f, 0f);
             handleRect.anchorMax = new Vector2(0f, 1f);
@@ -163,27 +170,34 @@ namespace QuestMenu.UI
             return new MenuSlider(root, slider, labelText, valueText);
         }
 
-        public static MenuCycler CreateCycler(Transform parent, string label, string[] options, int startIndex)
+        /// <summary>
+        /// Переключатель «‹ значение ›». Стрелки — картинки left/right (SwitchToLeft/SwitchToRight);
+        /// без картинок используются символы и UI/Button.
+        /// </summary>
+        public static MenuCycler CreateCycler(Transform parent, string label, string[] options, int startIndex,
+            Sprite left = null, Sprite right = null)
         {
             var root = CreateRect("Cycler_" + label, parent);
             AddLayoutHeight(root, 66f);
 
-            var labelText = CreateText(root, "Label", label, 26f, MenuTheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            var labelText = CreateText(root, "Label", label, 26f, MenuTheme.SliderText, TextAlignmentOptions.MidlineLeft,
+                FontStyles.Normal, MenuTheme.SliderFont);
             Place(labelText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(420f, 46f));
 
             var controls = CreateRect("Controls", root);
             Place(controls, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-4f, 0f), new Vector2(440f, 58f));
 
-            var prev = CreateButton(controls, "Prev", "‹", 36f, false);
+            var prev = CreateButton(controls, "Prev", left != null ? string.Empty : "‹", 36f, left);
             Place(prev.Root, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(50f, 50f));
 
-            var next = CreateButton(controls, "Next", "›", 36f, false);
+            var next = CreateButton(controls, "Next", right != null ? string.Empty : "›", 36f, right);
             Place(next.Root, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(50f, 50f));
 
-            var value = CreateText(controls, "Value", string.Empty, 26f, MenuTheme.TextPrimary, TextAlignmentOptions.Center);
+            var value = CreateText(controls, "Value", string.Empty, 26f, MenuTheme.SliderText, TextAlignmentOptions.Center,
+                FontStyles.Normal, MenuTheme.SliderFont);
             Place(value.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330f, 46f));
 
-            var cycler = new MenuCycler(root, prev, next, value);
+            var cycler = new MenuCycler(root, prev, next, labelText, value);
             cycler.SetOptions(options, startIndex);
             return cycler;
         }

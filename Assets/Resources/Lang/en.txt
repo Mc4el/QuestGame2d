@@ -1,0 +1,45 @@
+PLAY
+SETTINGS
+QUIT
+Esc — back  ·  Enter — select
+v0.1
+SELECT SAVE
+Each slot stores a separate playthrough
+‹  BACK
+SETTINGS
+SOUND
+Master volume
+Music
+Effects
+Interface
+SCREEN
+Resolution
+Screen mode
+Fullscreen
+Windowed
+GAME
+Game language
+Русский
+English
+SAVE
+RESET
+Settings saved
+DELETE
+CANCEL
+SLOT {0}
+New game — progress will start from the beginning
+Delete the save in slot {0}?
+This action cannot be undone.
+Save in slot {0} deleted
+Scene “{0}” is not added to Build Settings
+GAME (PLACEHOLDER)
+Active slot: {0}  ·  {1}
+The game will go here. The menu is ready — you can connect scenes and gameplay.
+TO MENU
+New game
+Save
+Saved: {0}
+Beginning
+MUSIC CREDITS
+“Vibing Over Venus” — Kevin MacLeod (incompetech.com)
+License: Creative Commons BY 4.0

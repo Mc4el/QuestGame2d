@@ -35,6 +35,7 @@ namespace QuestMenu
 
         void Start()
         {
+            MenuAudio.EnsureAudioListener();
             GameSettings.Load();
             GameSettings.ApplyAudio();
 
@@ -57,24 +58,26 @@ namespace QuestMenu
                 Color.white);
             UIFactory.Stretch(background.rectTransform);
 
-            var title = UIFactory.CreateText(canvasObject.transform, "Title", "ИГРА (ЗАГЛУШКА)", 64f,
+            var title = UIFactory.CreateText(canvasObject.transform, "Title", string.Empty, 64f,
                 MenuTheme.TextPrimary, TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
+            LocalizedText.Bind(title, LanguageLines.PlaceholderTitle);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 170f), new Vector2(1400f, 100f));
 
             var slot = UIFactory.CreateText(canvasObject.transform, "Slot",
-                "Активный слот: " + SaveSlots.ActiveSlot + "  ·  " + SaveSlots.GetTitle(SaveSlots.ActiveSlot),
+                Localization.Get(LanguageLines.ActiveSlot, SaveSlots.ActiveSlot, SaveSlots.GetTitle(SaveSlots.ActiveSlot)),
                 28f, MenuTheme.TextMuted, TMPro.TextAlignmentOptions.Center);
             UIFactory.Place(slot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 70f), new Vector2(1200f, 50f));
 
-            var note = UIFactory.CreateText(canvasObject.transform, "Note",
-                "Здесь будет сама игра. Меню готово — можно подключать сцены и геймплей.",
+            var note = UIFactory.CreateText(canvasObject.transform, "Note", string.Empty,
                 24f, MenuTheme.TextMuted, TMPro.TextAlignmentOptions.Center);
+            LocalizedText.Bind(note, LanguageLines.PlaceholderNote);
             UIFactory.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 10f), new Vector2(1200f, 50f));
 
-            var back = UIFactory.CreateButton(canvasObject.transform, "Back", "В МЕНЮ", 30f, true);
+            var back = UIFactory.CreateButton(canvasObject.transform, "Back", string.Empty, 30f);
+            LocalizedText.Bind(back.Label, LanguageLines.BackToMenu);
             UIFactory.Place(back.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -90f), new Vector2(340f, 74f));
             back.Button.onClick.AddListener(ReturnToMenu);

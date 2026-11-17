@@ -24,17 +24,30 @@ namespace QuestMenu.UI
 
         public SaveSelectPage(RectTransform parent) : base(parent, "SaveSelectPage")
         {
-            AddHeader("ВЫБОР СОХРАНЕНИЯ");
+            var backgroundArt = UISprites.SaveMenuBackground;
+            if (backgroundArt != null)
+            {
+                var background = UIFactory.CreateImage(Root, "Background", backgroundArt, Color.white);
+                UIFactory.Stretch(background.rectTransform);
+            }
 
-            var subtitle = UIFactory.CreateText(Root, "Subtitle",
-                "Каждый слот хранит отдельное прохождение", 24f, MenuTheme.TextMuted, TextAlignmentOptions.Center);
-            UIFactory.Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -140f), new Vector2(900f, 40f));
+            var back = UIFactory.CreateButton(Root, "Back", string.Empty, 30f);
+            LocalizedText.Bind(back.Label, LanguageLines.Back);
+            ApplyMainMenuButtonStyle(back.Root);
+            UIFactory.Place(back.Root, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(64f, -56f), new Vector2(240f, 68f));
+            back.Button.onClick.AddListener(() =>
+            {
+                if (Nav != null)
+                {
+                    Nav.Back();
+                }
+            });
 
             var column = UIFactory.CreateRect("Slots", Root);
             UIFactory.Place(column, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -20f), new Vector2(720f, 344f));
-            UIFactory.AddVerticalLayout(column, 16f, null, TextAnchor.MiddleCenter);
+                new Vector2(0f, -20f), new Vector2(900f, 440f));
+            UIFactory.AddVerticalLayout(column, 20f, null, TextAnchor.MiddleCenter);
 
             for (int i = 0; i < SaveSlots.SlotCount; i++)
             {
@@ -47,34 +60,40 @@ namespace QuestMenu.UI
 
         void BuildSlot(Transform parent, int slotNumber)
         {
-            var button = UIFactory.CreateButton(parent, "Slot" + slotNumber, string.Empty, 30f, false);
+            var button = UIFactory.CreateButton(parent, "Slot" + slotNumber, string.Empty, 38f);
             var layout = button.Root.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 104f;
-            layout.minHeight = 104f;
+            layout.preferredWidth = 900f;
+            layout.minWidth = 900f;
+            layout.preferredHeight = 132f;
+            layout.minHeight = 132f;
 
             var stripe = UIFactory.CreateImage(button.Root, "Stripe", UISprites.Rounded, MenuTheme.Accent, true);
             UIFactory.Place(stripe.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(18f, 0f), new Vector2(6f, 56f));
+                new Vector2(22f, 0f), new Vector2(8f, 76f));
 
-            var title = UIFactory.CreateText(button.Root, "Title", "СЛОТ " + slotNumber, 28f, MenuTheme.TextPrimary,
-                TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            var title = UIFactory.CreateText(button.Root, "Title", string.Empty, 36f, MenuTheme.MainMenuButtonText,
+                TextAlignmentOptions.MidlineLeft, FontStyles.Bold, MenuTheme.MainMenuButtonFont);
+            LocalizedText.Bind(title, LanguageLines.SlotTitle, slotNumber);
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(44f, -20f), new Vector2(400f, 36f));
+                new Vector2(54f, -24f), new Vector2(520f, 46f));
 
-            var status = UIFactory.CreateText(button.Root, "Status", string.Empty, 22f, MenuTheme.TextMuted,
-                TextAlignmentOptions.MidlineLeft);
+            var status = UIFactory.CreateText(button.Root, "Status", string.Empty, 28f, MenuTheme.MainMenuButtonText,
+                TextAlignmentOptions.MidlineLeft, FontStyles.Normal, MenuTheme.MainMenuButtonFont);
             UIFactory.Place(status.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(44f, 20f), new Vector2(430f, 30f));
+                new Vector2(54f, 24f), new Vector2(560f, 38f));
 
-            var arrow = UIFactory.CreateText(button.Root, "Arrow", "›", 44f, MenuTheme.Accent, TextAlignmentOptions.Center);
+            var arrow = UIFactory.CreateText(button.Root, "Arrow", "›", 56f, MenuTheme.MainMenuButtonText,
+                TextAlignmentOptions.Center, FontStyles.Normal, MenuTheme.MainMenuButtonFont);
             UIFactory.Place(arrow.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-26f, 0f), new Vector2(40f, 56f));
+                new Vector2(-30f, 0f), new Vector2(52f, 72f));
 
             int slot = slotNumber;
 
-            var delete = UIFactory.CreateButton(button.Root, "Delete", "УДАЛИТЬ", 20f, false);
+            var delete = UIFactory.CreateButton(button.Root, "Delete", string.Empty, 24f);
+            LocalizedText.Bind(delete.Label, LanguageLines.Delete);
+            ApplyMainMenuButtonStyle(delete.Root, MenuTheme.Danger);
             UIFactory.Place(delete.Root, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-84f, 0f), new Vector2(150f, 40f));
+                new Vector2(-110f, 0f), new Vector2(190f, 52f));
             delete.Label.color = MenuTheme.Danger;
             delete.Button.onClick.AddListener(() => AskDelete(slot));
 
@@ -92,25 +111,30 @@ namespace QuestMenu.UI
             UIFactory.Stretch(_dialogBackdrop.rectTransform);
             _dialogBackdrop.raycastTarget = true;
 
-            var panel = UIFactory.CreateImage(_dialogBackdrop.rectTransform, "Panel", UISprites.Rounded,
-                MenuTheme.Panel, true);
+            var dialogBackground = UISprites.ConfirmDeleteSaveBackground;
+            var panel = dialogBackground != null
+                ? UIFactory.CreateImage(_dialogBackdrop.rectTransform, "Panel", dialogBackground, Color.white)
+                : UIFactory.CreateImage(_dialogBackdrop.rectTransform, "Panel", UISprites.Rounded, MenuTheme.Panel, true);
             UIFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(660f, 300f));
+                Vector2.zero, new Vector2(760f, 340f));
 
-            _dialogMessage = UIFactory.CreateText(panel.rectTransform, "Message", string.Empty, 28f,
-                MenuTheme.TextPrimary, TextAlignmentOptions.Center);
+            _dialogMessage = UIFactory.CreateText(panel.rectTransform, "Message", string.Empty, 32f,
+                Color.black, TextAlignmentOptions.Center, FontStyles.Normal, MenuTheme.MainMenuButtonFont);
             UIFactory.Place(_dialogMessage.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -46f), new Vector2(580f, 120f));
+                new Vector2(0f, -50f), new Vector2(660f, 140f));
 
-            _confirmDelete = UIFactory.CreateButton(panel.rectTransform, "ConfirmDelete", "УДАЛИТЬ", 24f, false);
+            _confirmDelete = UIFactory.CreateButton(panel.rectTransform, "ConfirmDelete", string.Empty, 30f);
+            LocalizedText.Bind(_confirmDelete.Label, LanguageLines.Delete);
+            ApplyMainMenuButtonStyle(_confirmDelete.Root, MenuTheme.Danger);
             UIFactory.Place(_confirmDelete.Root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(-130f, 46f), new Vector2(240f, 54f));
-            _confirmDelete.Label.color = MenuTheme.Danger;
+                new Vector2(-155f, 52f), new Vector2(280f, 68f));
             _confirmDelete.Button.onClick.AddListener(ConfirmDelete);
 
-            _cancelDelete = UIFactory.CreateButton(panel.rectTransform, "CancelDelete", "ОТМЕНА", 24f, true);
+            _cancelDelete = UIFactory.CreateButton(panel.rectTransform, "CancelDelete", string.Empty, 30f);
+            LocalizedText.Bind(_cancelDelete.Label, LanguageLines.Cancel);
+            ApplyMainMenuButtonStyle(_cancelDelete.Root);
             UIFactory.Place(_cancelDelete.Root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(130f, 46f), new Vector2(240f, 54f));
+                new Vector2(155f, 52f), new Vector2(280f, 68f));
             _cancelDelete.Button.onClick.AddListener(CloseDeleteDialog);
 
             _dialogBackdrop.gameObject.SetActive(false);
@@ -122,8 +146,8 @@ namespace QuestMenu.UI
             {
                 int slot = i + 1;
                 bool exists = SaveSlots.HasSave(slot);
-                _statuses[i].text = exists ? SaveSlots.GetTitle(slot) : "Новая игра — прогресс начнётся с начала";
-                _statuses[i].color = exists ? MenuTheme.TextPrimary : MenuTheme.TextMuted;
+                _statuses[i].text = exists ? SaveSlots.GetTitle(slot) : Localization.Get(LanguageLines.NewGameStatus);
+                _statuses[i].color = MenuTheme.MainMenuButtonText;
                 _deleteButtons[i].Root.gameObject.SetActive(exists);
             }
         }
@@ -147,7 +171,8 @@ namespace QuestMenu.UI
         void AskDelete(int slot)
         {
             _pendingSlot = slot;
-            _dialogMessage.text = "Удалить сохранение из слота " + slot + "?\nЭто действие нельзя отменить.";
+            _dialogMessage.text = Localization.Get(LanguageLines.DeleteConfirmation, slot) + "\n" +
+                                   Localization.Get(LanguageLines.DeleteIrreversible);
             _dialogBackdrop.gameObject.SetActive(true);
 
             if (EventSystem.current != null)
@@ -186,7 +211,20 @@ namespace QuestMenu.UI
             SaveSlots.Delete(slot);
             CloseDeleteDialog();
             Show();
-            Toast.Show(Root, "Сохранение из слота " + slot + " удалено");
+            Toast.Show(Root, Localization.Get(LanguageLines.SaveDeleted, slot));
+        }
+
+        static void ApplyMainMenuButtonStyle(RectTransform buttonRoot, Color? textColor = null)
+        {
+            var button = buttonRoot.GetComponent<Button>();
+            var label = buttonRoot.Find("Label").GetComponent<TextMeshProUGUI>();
+            label.font = MenuTheme.MainMenuButtonFont;
+            label.color = textColor ?? MenuTheme.MainMenuButtonText;
+            buttonRoot.Find("Background").GetComponent<Image>().color = MenuTheme.MainMenuButtonTint;
+            if (button != null)
+            {
+                button.transition = Selectable.Transition.None;
+            }
         }
 
         void StartGame(int slot)
@@ -199,7 +237,7 @@ namespace QuestMenu.UI
             }
             else
             {
-                Toast.Show(Root, "Сцена «" + GameSceneName + "» не добавлена в Build Settings");
+                Toast.Show(Root, Localization.Get(LanguageLines.SceneMissing, GameSceneName));
             }
         }
     }

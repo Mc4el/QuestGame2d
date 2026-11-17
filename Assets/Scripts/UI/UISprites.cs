@@ -4,12 +4,61 @@ namespace QuestMenu.UI
 {
     /// <summary>
     /// Процедурные спрайты (скруглённые плашки, круглый ползунок, градиент фона).
-    /// Нужны, чтобы проект не зависел от картинок-ассетов.
+    /// Если в Assets/Resources/UI лежат свои картинки, они используются вместо процедурных:
+    /// Button, SaveResetButtons, SwitchToLeft, SwitchToRight, SettingsBackground, MainMenuBackground.
     /// </summary>
     public static class UISprites
     {
         static Sprite _rounded;
         static Sprite _circle;
+
+        /// <summary>Картинка обычной кнопки: Assets/Resources/UI/Button.png (или null).</summary>
+        public static Sprite ButtonArt
+        {
+            get { return Resources.Load<Sprite>("UI/Button"); }
+        }
+
+        /// <summary>Картинка кнопок «Сохранить», «Сбросить», «Назад»: Assets/Resources/UI/SaveResetButtons.png (или null).</summary>
+        public static Sprite SaveResetArt
+        {
+            get { return Resources.Load<Sprite>("UI/SaveResetButtons"); }
+        }
+
+        /// <summary>Картинка кнопки переключения влево: Assets/Resources/UI/SwitchToLeft.png (или null).</summary>
+        public static Sprite SwitchLeftArt
+        {
+            get { return Resources.Load<Sprite>("UI/SwitchToLeft"); }
+        }
+
+        /// <summary>Картинка кнопки переключения вправо: Assets/Resources/UI/SwitchToRight.png (или null).</summary>
+        public static Sprite SwitchRightArt
+        {
+            get { return Resources.Load<Sprite>("UI/SwitchToRight"); }
+        }
+
+        /// <summary>Фон окна настроек: Assets/Resources/UI/SettingsBackground.png (или null).</summary>
+        public static Sprite SettingsBackground
+        {
+            get { return Resources.Load<Sprite>("UI/SettingsBackground"); }
+        }
+
+        /// <summary>Фон главного экрана: Assets/Resources/UI/MainMenuBackground.png (или null).</summary>
+        public static Sprite MainMenuBackground
+        {
+            get { return Resources.Load<Sprite>("UI/MainMenuBackground"); }
+        }
+
+        /// <summary>Фон экрана выбора сохранения: Assets/Resources/UI/SaveMenuBackground.png (или null).</summary>
+        public static Sprite SaveMenuBackground
+        {
+            get { return Resources.Load<Sprite>("UI/SaveMenuBackground"); }
+        }
+
+        /// <summary>Фон подтверждения удаления сохранения.</summary>
+        public static Sprite ConfirmDeleteSaveBackground
+        {
+            get { return Resources.Load<Sprite>("UI/ConfirmMenuForDeleteSave"); }
+        }
 
         public static Sprite Rounded
         {

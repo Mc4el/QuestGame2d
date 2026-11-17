@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using QuestMenu.Services;
 
 namespace QuestMenu.UI
 {
@@ -40,9 +41,10 @@ namespace QuestMenu.UI
             }
         }
 
-        protected void AddHeader(string title)
+        protected void AddHeader(int titleLine, Sprite backArt = null)
         {
-            var back = UIFactory.CreateButton(Root, "Back", "‹  НАЗАД", 24f, false);
+            var back = UIFactory.CreateButton(Root, "Back", string.Empty, 24f, backArt);
+            LocalizedText.Bind(back.Label, LanguageLines.Back);
             UIFactory.Place(back.Root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(64f, -56f), new Vector2(200f, 56f));
             back.Button.onClick.AddListener(() =>
             {
@@ -52,8 +54,9 @@ namespace QuestMenu.UI
                 }
             });
 
-            var titleText = UIFactory.CreateText(Root, "Title", title, 52f, MenuTheme.TextPrimary,
+            var titleText = UIFactory.CreateText(Root, "Title", string.Empty, 52f, MenuTheme.TextPrimary,
                 TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
+            LocalizedText.Bind(titleText, titleLine);
             UIFactory.Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -60f), new Vector2(1000f, 80f));
         }

@@ -44,6 +44,7 @@ namespace QuestMenu
             GameSettings.Load();
             GameSettings.ApplyAudio();
             GameSettings.ApplySavedResolution();
+            MenuAudio.Install(gameObject);
 
             try
             {
@@ -83,7 +84,7 @@ namespace QuestMenu
             var navigator = gameObject.AddComponent<MenuNavigator>();
             navigator.Register("main", new MainMenuPage(pagesRoot));
             navigator.Register("saves", new SaveSelectPage(pagesRoot));
-            navigator.Register("settings", new SettingsPage(pagesRoot));
+
 
             canvasObject.SetActive(true);
             navigator.SetInitial("main");

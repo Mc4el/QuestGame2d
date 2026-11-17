@@ -29,7 +29,7 @@ namespace QuestMenu.Services
         {
             if (!HasSave(slot))
             {
-                return "Новая игра";
+                return Localization.Get(LanguageLines.NewGameTitle);
             }
 
             string chapter = PlayerPrefs.GetString(string.Format(ChapterKey, slot), string.Empty);
@@ -37,15 +37,17 @@ namespace QuestMenu.Services
 
             if (string.IsNullOrEmpty(chapter) && string.IsNullOrEmpty(date))
             {
-                return "Сохранение";
+                return Localization.Get(LanguageLines.SaveTitle);
             }
 
+            string localizedChapter = chapter == "Начало" ? Localization.Get(LanguageLines.BeginningChapter) : chapter;
             if (string.IsNullOrEmpty(date))
             {
-                return chapter;
+                return localizedChapter;
             }
-
-            return string.IsNullOrEmpty(chapter) ? "Сохранено: " + date : chapter + "  ·  " + date;
+            return string.IsNullOrEmpty(localizedChapter)
+                ? Localization.Get(LanguageLines.SavedAt, date)
+                : localizedChapter + "  ·  " + date;
         }
 
         public static void StartSlot(int slot)

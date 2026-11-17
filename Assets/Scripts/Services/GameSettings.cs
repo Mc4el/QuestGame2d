@@ -2,11 +2,17 @@ using UnityEngine;
 
 namespace QuestMenu.Services
 {
-    /// <summary>Настройки графики и звука с сохранением в PlayerPrefs.</summary>
+    /// <summary>Настройки графики, звука и языка с сохранением в PlayerPrefs.</summary>
     public static class GameSettings
     {
         public const int DefaultWidth = 1920;
         public const int DefaultHeight = 1080;
+        public const float DefaultMasterVolume = 0.8f;
+        public const float DefaultMusicVolume = 0.7f;
+        public const float DefaultSfxVolume = 0.8f;
+        public const float DefaultUiVolume = 0.7f;
+        public const string DefaultLanguage = "ru";
+        public const FullScreenMode DefaultScreenMode = FullScreenMode.ExclusiveFullScreen;
 
         const string KeyMaster = "questmenu.audio.master";
         const string KeyMusic = "questmenu.audio.music";
@@ -16,6 +22,7 @@ namespace QuestMenu.Services
         const string KeyWidth = "questmenu.screen.width";
         const string KeyHeight = "questmenu.screen.height";
         const string KeyMode = "questmenu.screen.mode";
+        const string KeyLanguage = "questmenu.language";
 
         public static float MasterVolume { get; private set; }
         public static float MusicVolume { get; private set; }
@@ -27,37 +34,45 @@ namespace QuestMenu.Services
         public static FullScreenMode ScreenMode { get; private set; }
         public static bool HasSavedResolution { get; private set; }
 
+        public static string Language { get; private set; }
+
         static GameSettings()
         {
-            MasterVolume = 0.8f;
-            MusicVolume = 0.7f;
-            SfxVolume = 0.8f;
-            UiVolume = 0.7f;
+            MasterVolume = DefaultMasterVolume;
+            MusicVolume = DefaultMusicVolume;
+            SfxVolume = DefaultSfxVolume;
+            UiVolume = DefaultUiVolume;
             ResolutionWidth = DefaultWidth;
             ResolutionHeight = DefaultHeight;
-            ScreenMode = FullScreenMode.FullScreenWindow;
+            ScreenMode = DefaultScreenMode;
+            Language = DefaultLanguage;
         }
 
         public static void Load()
         {
-            MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, 0.8f));
-            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, 0.7f));
-            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfx, 0.8f));
-            UiVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyUi, 0.7f));
+            MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, DefaultMasterVolume));
+            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, DefaultMusicVolume));
+            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfx, DefaultSfxVolume));
+            UiVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyUi, DefaultUiVolume));
 
             HasSavedResolution = PlayerPrefs.GetInt(KeyResolutionSaved, 0) == 1;
             ResolutionWidth = PlayerPrefs.GetInt(KeyWidth, DefaultWidth);
             ResolutionHeight = PlayerPrefs.GetInt(KeyHeight, DefaultHeight);
 
-            int mode = PlayerPrefs.GetInt(KeyMode, (int)FullScreenMode.FullScreenWindow);
-            ScreenMode = System.Enum.IsDefined(typeof(FullScreenMode), mode)
-                ? (FullScreenMode)mode
-                : FullScreenMode.FullScreenWindow;
+            // Старые сохранения могут содержать FullScreenWindow/MaximizedWindow, в них разрешение не применяется.
+            int mode = PlayerPrefs.GetInt(KeyMode, (int)DefaultScreenMode);
+            ScreenMode = mode == (int)FullScreenMode.Windowed
+                ? FullScreenMode.Windowed
+                : FullScreenMode.ExclusiveFullScreen;
+
+            Language = PlayerPrefs.GetString(KeyLanguage, DefaultLanguage);
+            Localization.SetLanguage(Language);
         }
 
         public static void ApplyAudio()
         {
             AudioListener.volume = MasterVolume;
+            MenuAudio.SetMusicVolume(MusicVolume);
         }
 
         static bool _resolutionApplied;
@@ -85,6 +100,7 @@ namespace QuestMenu.Services
         {
             MusicVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(KeyMusic, MusicVolume);
+            MenuAudio.SetMusicVolume(MusicVolume);
         }
 
         public static void SetSfxVolume(float value)
@@ -97,6 +113,13 @@ namespace QuestMenu.Services
         {
             UiVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(KeyUi, UiVolume);
+        }
+
+        public static void SetLanguage(string code)
+        {
+            Language = code;
+            PlayerPrefs.SetString(KeyLanguage, code);
+            Localization.SetLanguage(code);
         }
 
         public static void SetResolution(int width, int height, FullScreenMode mode)
@@ -115,10 +138,10 @@ namespace QuestMenu.Services
             Screen.SetResolution(ResolutionWidth, ResolutionHeight, ScreenMode);
         }
 
-        public static void ResetResolution()
+        /// <summary>Записывает на диск все изменения, сделанные через Set*.</summary>
+        public static void Commit()
         {
-            var native = Screen.currentResolution;
-            SetResolution(native.width, native.height, FullScreenMode.FullScreenWindow);
+            PlayerPrefs.Save();
         }
     }
 }

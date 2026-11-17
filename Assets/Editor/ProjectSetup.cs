@@ -192,7 +192,7 @@ namespace QuestMenu.EditorTools
 
         static void CreateCamera(Color background)
         {
-            var cameraObject = new GameObject("Main Camera", typeof(Camera));
+            var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
             cameraObject.transform.position = new Vector3(0f, 0f, -10f);
 

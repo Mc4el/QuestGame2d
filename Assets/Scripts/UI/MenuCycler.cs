@@ -9,6 +9,7 @@ namespace QuestMenu.UI
         public RectTransform Root { get; private set; }
         public MenuButton PrevButton { get; private set; }
         public MenuButton NextButton { get; private set; }
+        public TextMeshProUGUI Label { get; private set; }
         public TextMeshProUGUI ValueLabel { get; private set; }
         public int Index { get; private set; }
 
@@ -16,9 +17,10 @@ namespace QuestMenu.UI
 
         string[] _options = new string[0];
 
-        public MenuCycler(RectTransform root, MenuButton prev, MenuButton next, TextMeshProUGUI valueLabel)
+        public MenuCycler(RectTransform root, MenuButton prev, MenuButton next, TextMeshProUGUI label, TextMeshProUGUI valueLabel)
         {
             Root = root;
+            Label = label;
             PrevButton = prev;
             NextButton = next;
             ValueLabel = valueLabel;
