@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 namespace QuestMenu.EditorTools
 {
     /// <summary>
-    /// При первом открытии проекта создаёт сцены MainMenu/Game,
-    /// прописывает их в Build Settings и проверяет ресурсы TextMeshPro.
+    /// При первом открытии проекта создаёт только сцену MainMenu,
+    /// регистрирует существующие сцены в Build Settings и проверяет ресурсы TextMeshPro.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
@@ -47,16 +47,11 @@ namespace QuestMenu.EditorTools
                 ImportTmpEssentialsIfNeeded();
 
                 bool createdMain = CreateSceneIfMissing(MainScenePath, BuildMenuScene);
-                bool createdGame = CreateSceneIfMissing(GameScenePath, BuildGameScene);
+                EnsureBuildSettings();
 
-                if (File.Exists(MainScenePath) && File.Exists(GameScenePath))
+                if (createdMain)
                 {
-                    EnsureBuildSettings();
-                }
-
-                if (createdMain || createdGame)
-                {
-                    Debug.Log("[QuestMenu] Сцены готовы: Assets/Scenes/MainMenu.unity и Assets/Scenes/Game.unity.");
+                    Debug.Log("[QuestMenu] Создана сцена меню: Assets/Scenes/MainMenu.unity.");
                     OpenMainSceneIfPossible();
                 }
             }
@@ -85,7 +80,6 @@ namespace QuestMenu.EditorTools
                 EnsureFolder();
                 ImportTmpEssentialsIfNeeded();
                 CreateSceneIfMissing(MainScenePath, BuildMenuScene);
-                CreateSceneIfMissing(GameScenePath, BuildGameScene);
                 EnsureBuildSettings();
                 EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
                 Debug.Log("[QuestMenu] Сцены пересобраны, открыта MainMenu.");
@@ -102,10 +96,10 @@ namespace QuestMenu.EditorTools
             EnsureFolder();
             ImportTmpEssentialsIfNeeded();
             CreateSceneIfMissing(MainScenePath, BuildMenuScene);
-            CreateSceneIfMissing(GameScenePath, BuildGameScene);
             EnsureBuildSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[QuestMenu] Batch setup complete: " + MainScenePath + ", " + GameScenePath);
+            Debug.Log("[QuestMenu] Batch setup complete. Main menu scene: " + MainScenePath +
+                      ". Game scene is configured manually: " + GameScenePath);
         }
 
         static void EnsureFolder()
@@ -185,10 +179,6 @@ namespace QuestMenu.EditorTools
             bootstrap.AddComponent<MenuBootstrap>();
         }
 
-        static void BuildGameScene(Scene scene)
-        {
-            CreateCamera(new Color(0.059f, 0.075f, 0.133f, 1f));
-        }
 
         static void CreateCamera(Color background)
         {
@@ -220,16 +210,11 @@ namespace QuestMenu.EditorTools
                 }
             }
 
-            if (hasMain && hasGame)
-            {
-                return;
-            }
-
             if (!hasMain)
             {
                 scenes.Insert(0, new EditorBuildSettingsScene(MainScenePath, true));
             }
-            if (!hasGame)
+            if (!hasGame && File.Exists(GameScenePath))
             {
                 scenes.Add(new EditorBuildSettingsScene(GameScenePath, true));
             }

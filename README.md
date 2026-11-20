@@ -18,11 +18,12 @@
 1. Установите **Unity 6.3 (6000.3.x)** через Unity Hub.
 2. В Unity Hub: **Add project from disk** → выберите папку `QuestMenu`.
 3. Откройте проект. При первом запуске скрипт `Assets/Editor/ProjectSetup.cs`
-   автоматически создаст `Assets/Scenes/MainMenu.unity` и `Assets/Scenes/Game.unity`
-   и добавит их в **Build Settings**.
-4. Откройте сцену `MainMenu` и нажмите **Play**.
+   автоматически создаст только `Assets/Scenes/MainMenu.unity`. Сцену
+   `Assets/Scenes/Game.unity` настраивайте вручную: скрипт её не создаёт и не изменяет.
+   Существующие `MainMenu` и `Game` добавляются в **Build Settings**.
+4. Настройте сцену `Game` вручную, затем откройте `MainMenu` и нажмите **Play**.
 
-Если сцены не появились: меню **Tools → QuestMenu → Пересобрать сцены меню**.
+Если `MainMenu` не появилась: меню **Tools → QuestMenu → Пересобрать сцены меню**.
 
 > Проект рассчитан на Unity 6. Если ставите Unity 2022.3, в `Packages/manifest.json`
 > замените `"com.unity.ugui": "2.0.0"` на `"com.unity.ugui": "1.0.0"`.

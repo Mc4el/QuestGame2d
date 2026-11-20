@@ -179,5 +179,7 @@ namespace QuestMenu.Services
         public const int MusicCreditsTitle = 43;
         public const int VibingOverVenusCredits = 44;
         public const int CreditsLicense = 45;
+        public const int IntroductionPrompt = 46;
+        public const int IntroductionStory = 47;
     }
 }
