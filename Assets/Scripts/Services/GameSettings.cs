@@ -73,6 +73,7 @@ namespace QuestMenu.Services
         {
             AudioListener.volume = MasterVolume;
             MenuAudio.SetMusicVolume(MusicVolume);
+            MenuAudio.SetUiVolume(UiVolume);
         }
 
         static bool _resolutionApplied;
@@ -107,12 +108,14 @@ namespace QuestMenu.Services
         {
             SfxVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(KeySfx, SfxVolume);
+            IntroductionController.SetSoundVolume(SfxVolume);
         }
 
         public static void SetUiVolume(float value)
         {
             UiVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(KeyUi, UiVolume);
+            MenuAudio.SetUiVolume(UiVolume);
         }
 
         public static void SetLanguage(string code)

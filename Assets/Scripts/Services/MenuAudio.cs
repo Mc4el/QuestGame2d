@@ -103,7 +103,7 @@ namespace QuestMenu.Services
         {
             if (_instance != null && _instance._uiSource != null && _instance._buttonClip != null)
             {
-                _instance._uiSource.PlayOneShot(_instance._buttonClip, GameSettings.UiVolume);
+                _instance._uiSource.PlayOneShot(_instance._buttonClip);
             }
         }
 
@@ -112,6 +112,14 @@ namespace QuestMenu.Services
             if (_instance != null && _instance._musicSource != null)
             {
                 _instance._musicSource.volume = Mathf.Clamp01(volume);
+            }
+        }
+
+        public static void SetUiVolume(float volume)
+        {
+            if (_instance != null && _instance._uiSource != null)
+            {
+                _instance._uiSource.volume = Mathf.Clamp01(volume);
             }
         }
 

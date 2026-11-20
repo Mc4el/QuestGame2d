@@ -34,6 +34,9 @@ namespace QuestMenu.UI
         MenuSlider _music;
         MenuSlider _sfx;
         MenuSlider _ui;
+        float _musicRelative;
+        float _sfxRelative;
+        float _uiRelative;
         MenuCycler _resolution;
         MenuCycler _mode;
         MenuCycler _language;
@@ -81,6 +84,10 @@ namespace QuestMenu.UI
             _music = AddSlider(content, LanguageLines.Music);
             _sfx = AddSlider(content, LanguageLines.Effects);
             _ui = AddSlider(content, LanguageLines.Interface);
+            _music.Slider.onValueChanged.AddListener(value => UpdateRelativeVolume(value, ref _musicRelative));
+            _sfx.Slider.onValueChanged.AddListener(value => UpdateRelativeVolume(value, ref _sfxRelative));
+            _ui.Slider.onValueChanged.AddListener(value => UpdateRelativeVolume(value, ref _uiRelative));
+            _master.Slider.onValueChanged.AddListener(_ => UpdateEffectiveVolumeSliders());
 
             AddSpacer(content);
             AddSection(content, LanguageLines.ScreenSection);
@@ -209,9 +216,10 @@ namespace QuestMenu.UI
         void ReadFromSettings()
         {
             _master.SetValueSilently(GameSettings.MasterVolume);
-            _music.SetValueSilently(GameSettings.MusicVolume);
-            _sfx.SetValueSilently(GameSettings.SfxVolume);
-            _ui.SetValueSilently(GameSettings.UiVolume);
+            _musicRelative = GameSettings.MusicVolume;
+            _sfxRelative = GameSettings.SfxVolume;
+            _uiRelative = GameSettings.UiVolume;
+            UpdateEffectiveVolumeSliders();
             _resolution.SetIndex(FindClosestIndex(GameSettings.ResolutionWidth, GameSettings.ResolutionHeight));
             _mode.SetIndex(System.Array.IndexOf(Modes, GameSettings.ScreenMode) < 0
                 ? 0
@@ -224,9 +232,10 @@ namespace QuestMenu.UI
         void ApplyDefaults()
         {
             _master.SetValueSilently(GameSettings.DefaultMasterVolume);
-            _music.SetValueSilently(GameSettings.DefaultMusicVolume);
-            _sfx.SetValueSilently(GameSettings.DefaultSfxVolume);
-            _ui.SetValueSilently(GameSettings.DefaultUiVolume);
+            _musicRelative = GameSettings.DefaultMusicVolume;
+            _sfxRelative = GameSettings.DefaultSfxVolume;
+            _uiRelative = GameSettings.DefaultUiVolume;
+            UpdateEffectiveVolumeSliders();
             _resolution.SetIndex(FindClosestIndex(GameSettings.DefaultWidth, GameSettings.DefaultHeight));
             _mode.SetIndex(System.Array.IndexOf(Modes, GameSettings.DefaultScreenMode));
             _language.SetIndex(System.Array.IndexOf(LanguageCodes, GameSettings.DefaultLanguage));
@@ -234,10 +243,11 @@ namespace QuestMenu.UI
 
         void Save()
         {
-            GameSettings.SetMasterVolume(_master.Slider.value);
-            GameSettings.SetMusicVolume(_music.Slider.value);
-            GameSettings.SetSfxVolume(_sfx.Slider.value);
-            GameSettings.SetUiVolume(_ui.Slider.value);
+            float masterVolume = _master.Slider.value;
+            GameSettings.SetMasterVolume(masterVolume);
+            GameSettings.SetMusicVolume(_musicRelative);
+            GameSettings.SetSfxVolume(_sfxRelative);
+            GameSettings.SetUiVolume(_uiRelative);
             GameSettings.SetLanguage(LanguageCodes[_language.Index]);
             UpdateLocalizedOptions();
 
@@ -263,6 +273,23 @@ namespace QuestMenu.UI
             LocalizedText.Bind(slider.Label, labelLine);
             slider.Slider.onValueChanged.AddListener(_ => slider.UpdateValueLabel());
             return slider;
+        }
+
+        void UpdateEffectiveVolumeSliders()
+        {
+            float master = _master.Slider.value;
+            _music.SetValueSilently(master * _musicRelative);
+            _sfx.SetValueSilently(master * _sfxRelative);
+            _ui.SetValueSilently(master * _uiRelative);
+        }
+
+        void UpdateRelativeVolume(float effectiveVolume, ref float relativeVolume)
+        {
+            float master = _master.Slider.value;
+            if (master > 0.0001f)
+            {
+                relativeVolume = Mathf.Clamp01(effectiveVolume / master);
+            }
         }
 
         void UpdateLocalizedOptions()

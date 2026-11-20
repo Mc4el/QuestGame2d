@@ -11,6 +11,9 @@ namespace QuestMenu
         [SerializeField] Text promptText;
         [SerializeField] Text storyText;
 
+        AudioSource _audioSource;
+        static IntroductionController _activeInstance;
+
         static readonly KeyCode[] SystemKeys =
         {
             KeyCode.Escape,
@@ -40,7 +43,10 @@ namespace QuestMenu
             KeyCode.F9,
             KeyCode.F10,
             KeyCode.F11,
-            KeyCode.F12
+            KeyCode.F12,
+            KeyCode.F13,
+            KeyCode.F14,
+            KeyCode.F15
         };
 
         static readonly KeyCode[] KeyboardKeys = (KeyCode[])Enum.GetValues(typeof(KeyCode));
@@ -48,17 +54,46 @@ namespace QuestMenu
         void Awake()
         {
             GameSettings.Load();
+            GameSettings.ApplyAudio();
+            _audioSource = GetComponent<AudioSource>();
+            if (_audioSource != null)
+            {
+                _audioSource.spatialBlend = 0f;
+                _audioSource.loop = true;
+                _audioSource.volume = GameSettings.SfxVolume;
+            }
         }
 
         void OnEnable()
         {
+            _activeInstance = this;
             Localization.LanguageChanged += RefreshText;
             RefreshText();
+            if (_audioSource != null && !_audioSource.isPlaying && _audioSource.clip != null)
+            {
+                _audioSource.Play();
+            }
         }
 
         void OnDisable()
         {
             Localization.LanguageChanged -= RefreshText;
+            if (_audioSource != null)
+            {
+                _audioSource.Stop();
+            }
+            if (_activeInstance == this)
+            {
+                _activeInstance = null;
+            }
+        }
+
+        public static void SetSoundVolume(float volume)
+        {
+            if (_activeInstance != null && _activeInstance._audioSource != null)
+            {
+                _activeInstance._audioSource.volume = Mathf.Clamp01(volume);
+            }
         }
 
         void Update()
@@ -84,7 +119,8 @@ namespace QuestMenu
 
         static bool HasDismissalKeyDown()
         {
-            if (!Input.anyKeyDown || Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))
+            if (!Input.anyKeyDown || Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) ||
+                Input.GetKey(KeyCode.LeftWindows) || Input.GetKey(KeyCode.RightWindows))
             {
                 return false;
             }
