@@ -1,3 +1,4 @@
+using QuestMenu.UI;
 using UnityEngine;
 
 namespace QuestMenu.Services
@@ -109,6 +110,7 @@ namespace QuestMenu.Services
             SfxVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(KeySfx, SfxVolume);
             IntroductionController.SetSoundVolume(SfxVolume);
+            PauseMenuController.SetSfxVolume(SfxVolume);
         }
 
         public static void SetUiVolume(float value)

@@ -58,6 +58,11 @@ namespace QuestMenu.Services
 
         public static void Install(GameObject host)
         {
+            Install(host, true);
+        }
+
+        public static void Install(GameObject host, bool playMusic)
+        {
             EnsureAudioListener();
             if (_instance != null || host == null)
             {
@@ -65,10 +70,10 @@ namespace QuestMenu.Services
             }
 
             _instance = host.AddComponent<MenuAudio>();
-            _instance.Initialize();
+            _instance.Initialize(playMusic);
         }
 
-        void Initialize()
+        void Initialize(bool playMusic)
         {
             _musicSource = gameObject.AddComponent<AudioSource>();
             _musicSource.playOnAwake = false;
@@ -80,16 +85,20 @@ namespace QuestMenu.Services
             _uiSource.playOnAwake = false;
             _uiSource.loop = false;
             _uiSource.spatialBlend = 0f;
+            _uiSource.volume = GameSettings.UiVolume;
 
-            var music = Resources.Load<AudioClip>("Sound/MainMenuMusic");
-            if (music != null)
+            if (playMusic)
             {
-                _musicSource.clip = music;
-                _musicSource.Play();
-            }
-            else
-            {
-                Debug.LogWarning("[QuestMenu] Не найден Resources/Sound/MainMenuMusic.mp3");
+                var music = Resources.Load<AudioClip>("Sound/MainMenuMusic");
+                if (music != null)
+                {
+                    _musicSource.clip = music;
+                    _musicSource.Play();
+                }
+                else
+                {
+                    Debug.LogWarning("[QuestMenu] Не найден Resources/Sound/MainMenuMusic.mp3");
+                }
             }
 
             _buttonClip = Resources.Load<AudioClip>("Sound/ButtonSound");

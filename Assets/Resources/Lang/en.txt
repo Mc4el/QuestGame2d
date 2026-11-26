@@ -45,3 +45,14 @@ MUSIC CREDITS
 License: Creative Commons BY 4.0
 Press any key to continue
 Death at the old pumping station was nothing unusual. An engineer had been caught in the machinery, the police blamed negligence, and the case was closed. I would have moved on too, but just after midnight the phone rang. No name, no motive — only a muffled voice claiming the engineer had been murdered, then the line went dead mid-sentence. I don't like being dragged into things blindly, but something in the silence after the dial tone was impossible to ignore.
+RESUME GAME
+SAVE
+LOAD
+EXIT TO MENU
+QUIT GAME
+The gate is locked, and the key is still in the car. Looks like everything is going to go wrong today.
+Insert an item to interact
+Use
+Save completed
+Save {0}
+This slot has no saves yet

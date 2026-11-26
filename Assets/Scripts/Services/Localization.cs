@@ -181,5 +181,16 @@ namespace QuestMenu.Services
         public const int CreditsLicense = 45;
         public const int IntroductionPrompt = 46;
         public const int IntroductionStory = 47;
+        public const int ResumeGame = 48;
+        public const int PauseSave = 49;
+        public const int PauseLoad = 50;
+        public const int ExitToMenu = 51;
+        public const int ExitGame = 52;
+        public const int LockDescription = 53;
+        public const int InsertItemPrompt = 54;
+        public const int UseItem = 55;
+        public const int SaveCompleted = 56;
+        public const int SaveSlotTitle = 57;
+        public const int NoSavesInSlot = 58;
     }
 }
