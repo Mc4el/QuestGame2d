@@ -13,7 +13,20 @@ namespace QuestMenu.Services
         public bool carUnlocked;
         public bool keyCollected;
         public bool doorUnlocked;
+        public bool watchExamined;
+        public bool deadEngineerInteracted;
+        public bool spannerInteracted;
+        public bool clueSynthesisDialogueShown;
+        public bool boardConclusionDialogueShown;
+        public bool criticalPressureGaugeExamined;
+        public bool valveLubricated;
+        public bool valveCompleted;
+        public float valveRotationProgress;
         public bool transitioned;
+        public int locationIndex;
+        public bool thirdLocationUnlocked;
+        public bool poisonTimerActive;
+        public float poisonTimeRemaining;
         public string sceneName;
         public float leftBarrierX;
         public float rightBarrierX;
@@ -25,6 +38,7 @@ namespace QuestMenu.Services
         public bool leftDoorActive;
         public int keyInventorySlot = -1;
         public string[] inventoryItems;
+        public int[] boardInventoryCards;
         public BoardCardSave[] boardCards;
         public BoardThreadSave[] boardThreads;
         public SceneObjectSave[] sceneObjects;
@@ -44,6 +58,7 @@ namespace QuestMenu.Services
     public sealed class BoardCardSave
     {
         public int cardNumber;
+        public bool flipped;
         public float x;
         public float y;
         public float z;

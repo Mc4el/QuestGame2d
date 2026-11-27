@@ -101,6 +101,7 @@ namespace QuestMenu
             if (HasDismissalKeyDown())
             {
                 gameObject.SetActive(false);
+                ClueHintController.NotifyIntroductionDismissed();
             }
         }
 

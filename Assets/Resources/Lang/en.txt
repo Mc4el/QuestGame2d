@@ -56,3 +56,30 @@ Use
 Save completed
 Save {0}
 This slot has no saves yet
+The hand is clenched into a fist. Maybe there's something else in it.
+Police death report
+Diagram
+There is blood on the wrench — not engine oil. Someone used it before the engineer was crushed beneath the pistons.
+The hands stopped at 03:15 — too precise to be a coincidence. The mechanism isn't broken; someone else stopped the clock. The engineer was already dead by then, and the dead don't turn clocks back.
+Bloodied wrench
+Police death report. Cause of death: “Caught in the machinery”
+There is blood on the wrench, not oil.
+An unfamiliar diagram
+Hint:\nMove A/D\nInteract E\nPause esc
+Hint:\nOpen the investigation board Tab
+Time to put the pieces together. I'll lay everything out on the investigation board and connect the clues that belong together.
+So much for an accident. The blood on the wrench leaves no doubt: he was struck first, and only then crushed by the pistons. Someone wanted to silence him badly. I need to move deeper into the factory before the trail goes cold.
+The pressure is in the red. Everything here is being pushed to its limit—I wouldn't be surprised if that jammed the hatch solid.
+It's jammed. It won't turn.
+The pressure is back to normal.
+Closed
+List of Toxic Chemical Suppliers
+Photograph of an Unknown Person in a Mask
+Paper from the safe behind the painting in the bunker. A list of toxic chemical suppliers.
+Photograph from the safe behind the painting in the bunker. It shows an unknown person wearing a mask.
+Threatening Letter
+A letter from the bunker desk drawer. Its contents are threatening.
+Encrypted Engineer's Diary
+The engineer's diary from the lower bunker desk. Its pages are encrypted and cannot be read here.
+You Are Dead
+This part of the game is still in development.

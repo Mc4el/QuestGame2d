@@ -192,5 +192,32 @@ namespace QuestMenu.Services
         public const int SaveCompleted = 56;
         public const int SaveSlotTitle = 57;
         public const int NoSavesInSlot = 58;
+        public const int DeadEngineerDialogue = 59;
+        public const int DeadEngineerClueTitle = 60;
+        public const int EngineerSchemeClueTitle = 61;
+        public const int SpannerBloodDialogue = 62;
+        public const int WatchDialogue = 63;
+        public const int SpannerBloodClueTitle = 64;
+        public const int DeadEngineerCardBack = 65;
+        public const int SpannerCardBack = 66;
+        public const int SchemeCardBack = 67;
+        public const int MovementHint = 68;
+        public const int BoardHint = 69;
+        public const int ClueSynthesisDialogue = 70;
+        public const int BoardConclusionDialogue = 71;
+        public const int CriticalPressureGaugeDialogue = 72;
+        public const int ValveStuckDialogue = 73;
+        public const int PressureNormalDialogue = 74;
+        public const int HatchClosedDialogue = 75;
+        public const int ToxicChemicalSuppliersTitle = 76;
+        public const int MaskedPersonPhotographTitle = 77;
+        public const int ToxicChemicalSuppliersCardBack = 78;
+        public const int MaskedPersonPhotographCardBack = 79;
+        public const int ThreateningLetterTitle = 80;
+        public const int ThreateningLetterCardBack = 81;
+        public const int EncryptedDiaryTitle = 82;
+        public const int EncryptedDiaryCardBack = 83;
+        public const int DeathScreenTitle = 84;
+        public const int DevelopmentPlaceholder = 85;
     }
 }
